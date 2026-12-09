@@ -21,8 +21,8 @@
   color-scheme: light;
   --ink: #243044; --ink-muted: #3a4658; --text-muted: #5c6670;
   --text-primary: #243044; --text-secondary: #3a4658;
-  --plane: #fff; --surface-1: #fff; --surface-2: #f4f3ef; --surface-pearl: #fff;
-  --hairline: #ddd6c8; --border: #ddd6c8; --gridline: #ebe6da; --baseline: #ddd6c8;
+  --plane: #fff; --surface-1: #fff; --surface-2: #f4f5f7; --surface-pearl: #fff;
+  --hairline: #d9dce2; --border: #d9dce2; --gridline: #e9ebef; --baseline: #d9dce2;
   --accent: #c45c48; --accent-focus: #3a5270;
   --navy: #3a5270; --navy-2: #4a6584; --gold: #d4a45a; --gold-strong: #e0b56e;
   --on-navy: #f4f2eb; --on-navy-muted: #c5ced8; --sage: #3f5340; --on-dark: #f4f2eb;
@@ -151,6 +151,18 @@ header.page-head .tagline a:hover { color: var(--gold); }
   header.page-head h1 { font-size: 1.6rem; }
   .section-title { font-size: 1.3rem; }
 }
+
+/* 조회 조건 접기 — 조건 줄과 검색창을 한 구역으로 묶어 기본은 접어 둔다. 걸린 조건은 제목 옆에 요약으로 보인다. */
+details.query-fold { margin: 0 0 14px; border: var(--bw) solid var(--hairline); border-radius: var(--r-box); background: var(--surface-1); }
+details.query-fold > summary { list-style: none; cursor: pointer; padding: 10px 14px; display: flex; gap: 10px; align-items: baseline;
+  font-size: var(--t-sm); font-weight: 700; color: var(--ink); }
+details.query-fold > summary::-webkit-details-marker { display: none; }
+details.query-fold > summary::before, summary.tri::before { content: ""; flex: 0 0 auto; align-self: center; width: 0; height: 0;
+  border-left: 6px solid var(--text-muted); border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; transition: transform .12s; }
+details.query-fold[open] > summary::before, details[open] > summary.tri::before { transform: rotate(90deg); }
+details.query-fold > summary .qf-state { font-weight: 500; color: var(--text-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+details.query-fold > summary .qf-state.on { color: var(--navy); font-weight: 650; }
+details.query-fold > .qf-body { padding: 4px 14px 12px; border-top: 1px solid var(--gridline); }
 :root { --fam-rule: #2f5fb3; --fam-tech: #0f766e; --fam-risk: #b4283c; --fam-field: #a15c0a; --fam-region: #243044; }
 .fam-rule { --fam: var(--fam-rule); }
 .fam-tech { --fam: var(--fam-tech); }
@@ -501,6 +513,35 @@ button.filter-chip.topic-chip[class*="fam-"] .n { color: color-mix(in srgb, var(
       box.focus();
     }
     if (ev.key === 'Escape') box.blur();
+  });
+})();
+</script>
+<script>
+(function () {
+  document.querySelectorAll("details.query-fold").forEach(function (box) {
+    var out = box.querySelector(".qf-state"), idle = out.textContent;
+    function txt(el) { var c = el.cloneNode(true); c.querySelectorAll(".n, .count").forEach(function (x) { x.remove(); }); return c.textContent.replace(/\s+\d[\d,]*$/, "").trim(); }
+    function upd() {
+      var parts = [];
+      box.querySelectorAll(".qf-body .filter-toolbar").forEach(function (row) {
+        var l = row.querySelector(".filter-label"), lab = l ? l.textContent.trim() : "";
+        var chips = [].slice.call(row.querySelectorAll(".filter-chip"));
+        if (chips.some(function (b) { return txt(b) === "전체" && b.classList.contains("active"); })) return;
+        var act = chips.filter(function (b) { return txt(b) !== "전체" && (b.classList.contains("active") || b.classList.contains("sel")); });
+        if (act.length === 1) parts.push(lab + " " + txt(act[0])); else if (act.length) parts.push(lab + " " + act.length);
+      });
+      box.querySelectorAll(".qf-body input[type=checkbox]:checked").forEach(function (c) { parts.push((c.closest("label") || c).textContent.trim()); });
+      var q = box.querySelector(".qf-body input[type=search], .qf-body input[type=text]");
+      if (q && q.value.trim()) parts.push("검색 “" + q.value.trim() + "”");
+      out.textContent = parts.length ? parts.join(" · ") : idle; out.classList.toggle("on", !!parts.length);
+    }
+    new MutationObserver(upd).observe(box.querySelector(".qf-body"), { subtree: true, attributes: true, attributeFilter: ["class", "aria-pressed"], childList: true });
+    box.addEventListener("input", upd); box.addEventListener("change", upd); upd();
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "/" || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
+      var q = box.querySelector(".qf-body input[type=search], .qf-body input[type=text]"); if (!q) return;
+      box.open = true; e.preventDefault(); q.focus();
+    });
   });
 })();
 </script>
