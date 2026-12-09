@@ -530,6 +530,7 @@ button.filter-chip.topic-chip[class*="fam-"] .n { color: color-mix(in srgb, var(
         var act = chips.filter(function (b) { return txt(b) !== "전체" && (b.classList.contains("active") || b.classList.contains("sel")); });
         if (act.length === 1) parts.push(lab + " " + txt(act[0])); else if (act.length) parts.push(lab + " " + act.length);
       });
+      box.querySelectorAll(".qf-body [role=tablist] button.active").forEach(function (b) { if (txt(b) !== "전체") parts.push(txt(b)); });
       box.querySelectorAll(".qf-body input[type=checkbox]:checked").forEach(function (c) { parts.push((c.closest("label") || c).textContent.trim()); });
       var q = box.querySelector(".qf-body input[type=search], .qf-body input[type=text]");
       if (q && q.value.trim()) parts.push("검색 “" + q.value.trim() + "”");

@@ -499,8 +499,8 @@ button.filter-chip.topic-chip[class*="fam-"] .n { color: color-mix(in srgb, var(
 <main class="wrap">
 
 <div class="about-wrap">
-  <p class="about-meta">표시 문서 3,999건 · 원천 7,416건 · 범위 밖 3,417건 ·
-  LLM 큐레이션 캐시 7,087건(고·중신뢰 5,900) · 토픽 LLM 반영 2,366건</p>
+  <p class="about-meta">표시 문서 3,997건 · 원천 7,416건 · 범위 밖 3,419건 ·
+  LLM 큐레이션 캐시 7,353건(고·중신뢰 6,096) · 토픽 LLM 반영 2,470건</p>
 
   <p>AI 안전·거버넌스 관련 법·정책·표준·기구 문서를 모아, 종류·주제·날짜·한글 표기를
   정리해 한 화면에서 훑을 수 있게 한 라이브러리입니다.
@@ -688,6 +688,7 @@ aria-label="수집, 규칙 후보, LLM 큐레이션, 병합 분석, 통합 합�
         var act = chips.filter(function (b) { return txt(b) !== "전체" && (b.classList.contains("active") || b.classList.contains("sel")); });
         if (act.length === 1) parts.push(lab + " " + txt(act[0])); else if (act.length) parts.push(lab + " " + act.length);
       });
+      box.querySelectorAll(".qf-body [role=tablist] button.active").forEach(function (b) { if (txt(b) !== "전체") parts.push(txt(b)); });
       box.querySelectorAll(".qf-body input[type=checkbox]:checked").forEach(function (c) { parts.push((c.closest("label") || c).textContent.trim()); });
       var q = box.querySelector(".qf-body input[type=search], .qf-body input[type=text]");
       if (q && q.value.trim()) parts.push("검색 “" + q.value.trim() + "”");
